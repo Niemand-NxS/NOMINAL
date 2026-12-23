@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
+<script src="https://niemand-nxs.github.io/HUB/nxs-net.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>NOMINAL</title>
 <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
@@ -701,4 +702,5 @@ function draw(){
 {const lit=new Map();scene.traverse(o=>{const m=o.material;if(!o.isMesh||!m.isMeshBasicMaterial||!m.map||o.parent===wall)return;
  if(!lit.has(m))lit.set(m,new THREE.MeshStandardMaterial({map:m.map,transparent:m.transparent,depthWrite:m.depthWrite,side:m.side,roughness:.95}));o.material=lit.get(m);o.receiveShadow=true})}
 time=180;details(save.loop);odd.forEach(([n,g])=>g.visible=save.loop>=n);drawClocks();showState();requestAnimationFrame(loop);
-</script></body></html>
+</script><script src="https://niemand-nxs.github.io/HUB/nxs-chat.js" defer></script>
+</body></html>
