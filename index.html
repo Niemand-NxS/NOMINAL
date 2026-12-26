@@ -53,9 +53,10 @@ footer{margin-top:26px;color:#555;letter-spacing:.14em}
 #menu p{margin-bottom:1.5vh}
 @media (max-aspect-ratio:1/1){#menu .panel{top:auto;bottom:3vh;right:auto;left:7vw;transform:none}}
 #time{cursor:pointer;z-index:2;top:4px;right:6px;padding:10px 12px}
+#died{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:clamp(22px,4.5vw,40px);letter-spacing:.2em;color:#c9c9c9;text-shadow:0 0 14px #000;opacity:0;transition:opacity 1.2s;pointer-events:none}
 </style></head><body>
 <div id="time"></div><div id="dot"></div><div id="hint"></div><div id="sub"></div><div id="inv"></div>
-<img id="pic" class="hide" alt="Gruppenfoto"><img id="sheet" class="hide" alt="Handgeschriebener Zettel"><div id="blink"></div><button id="use">Benutzen</button><div id="camui" class="hide"><span id="camname"></span><button id="camnext">Nächste Kamera</button><button id="camoff">Schließen</button></div>
+<img id="pic" class="hide" alt="Gruppenfoto"><img id="sheet" class="hide" alt="Handgeschriebener Zettel"><div id="blink"></div><div id="died">du bist gestorben..?</div><button id="use">Benutzen</button><div id="camui" class="hide"><span id="camname"></span><button id="camnext">Nächste Kamera</button><button id="camoff">Schließen</button></div>
 <div id="menu" class="screen">
 <div class="rec"><b></b>KAM 1 / GANG<span id="stamp"></span></div>
 <h1>NOMINAL</h1>
@@ -212,7 +213,7 @@ function drawNote(){const c=note.material.map.image,g=c.getContext('2d'),[a,b]=n
  for(let i=0;i<6;i++){const x=R()*512,y=R()*c.height,r=15+R()*55,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(20,20,20,.24)');q.addColorStop(1,'rgba(20,20,20,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
  note.material.map.needsUpdate=true;$('sheet').src=c.toDataURL()}
 document.fonts&&document.fonts.load("48px 'Reenie Beanie'").then(drawNote,()=>{});
-let sheetT;act(note,'Zettel lesen',()=>{$('sheet').classList.remove('hide');clearTimeout(sheetT);sheetT=setTimeout(()=>$('sheet').classList.add('hide'),5000)});
+let sheetT;act(note,'Zettel lesen',()=>{$('sheet').src=note.material.map.image.toDataURL();$('sheet').classList.remove('hide');clearTimeout(sheetT);sheetT=setTimeout(()=>$('sheet').classList.add('hide'),5000)});
 
 const phone=new THREE.Group();phone.position.set(20.1,.89,17.45);phone.rotation.y=Math.PI;scene.add(phone);
 const bake=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.28,metalness:.15}),ivory=new THREE.MeshStandardMaterial({color:0xaaaaaa,roughness:.5});
@@ -324,11 +325,11 @@ M.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!='.')return;[[1,0],[-1,0],[0,
  const ry=Math.atan2(-a,-b),x=c*2+1+a*.985,z=r*2+1+b*.985;decal(grime[R()*4|0],1.2+R()*.7,2.2,x,1.8,z,ry);
  if(R()<.3){const o=bx(.16,.16,.03,paper,x-a*.005,.35,z-b*.005);o.rotation.y=ry;cl(.012,.7,dark,x,.75,z)}})}));
 /* Feuerlöscher, Sicherungsdosen, Sprinkler, Warnschilder */
-[[3,10.14],[23,13.86]].forEach(([x,z])=>{cl(.11,.5,extRed,x,.75,z);cl(.04,.1,dark,x,1.05,z);bx(.14,.03,.04,metal,x+.06,1.09,z)});
+[[9,10.14],[23,13.86]].forEach(([x,z])=>{cl(.11,.5,extRed,x,.75,z);cl(.04,.1,dark,x,1.05,z);bx(.14,.03,.04,metal,x+.06,1.09,z)});
 [[11,10.05],[17,13.95],[26,10.05]].forEach(([x,z])=>{bx(.45,.6,.09,metal,x,1.6,z);bx(.04,.14,.11,dark,x+.14,1.6,z);cl(.025,1,dark,x-.1,2.4,z);bx(.05,.05,.11,red,x-.12,1.8,z)});
 for(let x=4;x<28;x+=4){cl(.02,.2,metal,x,2.9,11.2);cl(.07,.02,dark,x,2.8,11.2)}
 const warn=tex(256,256,g=>{g.fillStyle='#bbb';g.fillRect(0,0,256,256);g.strokeStyle=g.fillStyle='#111';g.lineWidth=12;g.beginPath();g.moveTo(128,24);g.lineTo(232,200);g.lineTo(24,200);g.closePath();g.stroke();g.fillRect(120,90,16,60);g.fillRect(120,164,16,16);stencil(g,'HOCHSPANNUNG',128,232,236,28,'#111','#bbb')});
-decal(warn,.5,.5,4,1.9,19.975,Math.PI);decal(warn,.4,.4,11.5,1.7,10.015,0);
+decal(warn,.5,.5,4,1.9,19.975,Math.PI);decal(warn,.4,.4,22.4,1.7,10.015,0);
 /* Lüftungskanäle und Deckenrohre in den Räumen */
 [[6,3,8],[16,7,8],[7,19,10],[21,17,14]].forEach(([x,z,w])=>{bx(w,.3,.5,metal,x,2.82,z);for(let i=-w/2+.6;i<w/2;i+=1.2){bx(.06,.34,.54,dark,x+i,2.82,z);bx(.3,.02,.3,dark,x+i+.5,2.66,z)}cl(.05,w,rust,x,2.9,z+.5,'x')});
 /* Tische: Tastatur, Lampe, Ordner, Kabel */
@@ -385,11 +386,45 @@ const above=anomaly(4);{const c=document.createElement('canvas');c.width=1024;c.
 /* Gestalt für die Schreckmomente */
 const stalker=person(new THREE.Group());stalker.scale.setScalar(1.08);[-.06,.06].forEach(a=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),led);e.position.set(a*.8+.03,1.95,.2);stalker.add(e)});stalker.visible=false;scene.add(stalker);
 let scareT=30,armed=0,gone=0;
+let dying=0,stare=0,hunt=0,roundLocker=false,diedT;
+/* Blut in Form einer Gestalt, dort wo du gestorben bist */
+const stain=(()=>{const c=document.createElement('canvas');c.width=256;c.height=512;const g=c.getContext('2d');g.lineCap='round';
+ const line=(w,pts)=>{g.lineWidth=w;g.beginPath();pts.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.stroke()};
+ g.strokeStyle=g.fillStyle='rgba(92,0,0,.94)';g.beginPath();g.ellipse(134,72,34,46,-.2,0,7);g.fill();g.beginPath();g.moveTo(96,128);g.lineTo(166,128);g.lineTo(152,282);g.lineTo(104,282);g.closePath();g.fill();
+ line(30,[[100,140],[52,210],[30,300]]);line(30,[[162,140],[206,96],[228,38]]);line(38,[[114,272],[92,370],[96,476]]);line(38,[[142,272],[176,362],[152,468]]);
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(${60+R()*50|0},0,0,${.35+R()*.6})`;g.beginPath();g.arc(128+(R()-.5)*(R()<.8?150:250),270+(R()-.5)*(R()<.8?400:500),R()*R()*11,0,7);g.fill()}
+ return new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,roughness:.25})})();
+function addStain(d,i){const o=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.8),stain);o.rotation.order='YXZ';o.rotation.set(-Math.PI/2,d.a,0);o.position.set(d.x,.014+i*.0007,d.z);o.receiveShadow=true;scene.add(o)}
+(save.deaths||[]).forEach(addStain);
+let crushed=false;function die(crush){if(dying||solved)return;crushed=!!crush;dying=.001;stare=hunt=0;gone=0;stalker.visible=!crushed;scream();glitch(1.1,true);$('sub').textContent='';$('hint').textContent=''}
+function dieStep(dt){dying+=dt;if(crushed&&dying<.45){dying=.45}shake(20);const k=Math.min(1,dying/.28),dist=.95-.45*k;
+ stalker.position.set(cam.position.x-Math.sin(yaw)*dist,0,cam.position.z-Math.cos(yaw)*dist);stalker.rotation.y=yaw;pitch+=(.4-pitch)*Math.min(1,dt*9);
+ if(dying>.45)$('blink').style.opacity=1;
+ if(dying<.7)return;
+ save.deaths=[...(save.deaths||[]),{x:+cam.position.x.toFixed(2),z:+cam.position.z.toFixed(2),a:+yaw.toFixed(2)}].slice(-12);addStain(save.deaths[save.deaths.length-1],save.deaths.length);
+ save.locker=roundLocker;store();reset(false);setTimeout(()=>$('blink').style.opacity=0,250);
+ $('sub').textContent='';$('died').style.opacity=1;clearTimeout(diedT);diedT=setTimeout(()=>$('died').style.opacity=0,3800)}
+/* Die Presse: wer zu lange trödelt, wird zerquetscht. Beide Wände laufen auf die Ausgangstür zu */
+const presses=[-1,1].map(q=>{const g=new THREE.Group();g.visible=false;scene.add(g);box(.5,3,4.1,concrete,q*.25,1.5,0,g);box(.06,2.8,3.9,metal,-q*.01,1.5,0,g);
+ for(let y=.4;y<2.9;y+=.55)for(let z=-1.6;z<1.7;z+=.8){const n=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,8),dark);n.position.set(-q*.13,y,z);n.rotation.z=q*Math.PI/2;g.add(n)}return g});
+let grace=12,press=null,grind=0;
+function pressOff(){grace=12;press=null;presses.forEach(g=>g.visible=false)}
+const mod=x=>((x%30)+30)%30;
+function pressStep(dt){if(!open||solved||dying)return;const p=cam.position;
+ if(!press){if((grace-=dt)>0)return;const c=mod(25),d=Math.abs(mod(p.x-c+15)-15);press={c,w:Math.min(15,d+6)};press.v=press.w/11;glitch(.4,false);sfx(32,2.5,null,.9);say('Der Gang hat plötzlich ein Ende. Zwei.',3000)}
+ press.w-=press.v*dt;presses.forEach((g,i)=>{const q=i?1:-1;g.visible=true;g.position.set(mod(press.c+q*press.w),0,12)});
+ shake(3+(1-press.w/15)*9);if((grind-=dt)<0){grind=.55;sfx(38+R()*14,.7,null,.55)}
+ const inCorridor=p.z>9.7&&p.z<14.3,d=Math.abs(mod(p.x-press.c+15)-15);
+ if((inCorridor&&d>press.w-.45)||press.w<.5){sfx(60,.9,null,1);die(true)}}
+/* sie steht vor dir: wer hinsieht, stirbt */
+function appear(){for(const side of [-1,1]){const x=cam.position.x+side*Math.sin(yaw)*1.7,z=cam.position.z+side*Math.cos(yaw)*1.7;if(solid(x,z))continue;
+ stalker.position.set(x,0,z);stalker.rotation.y=side<0?yaw:yaw+Math.PI;stalker.visible=true;armed=14;stare=0;sfx(38,1.4,null,.8);return}}
 function scare(dt){const p=cam.position;
  if(!stalker.visible){scareT-=dt*(1+anger*.6);if(scareT<0){const x=p.x+Math.sin(yaw)*1.7,z=p.z+Math.cos(yaw)*1.7;if(!solid(x,z)){stalker.position.set(x,0,z);stalker.rotation.y=yaw+Math.PI;stalker.visible=true;armed=14;gone=0}else scareT=1}return}
- if(gone){gone-=dt;if(gone<=0){$('blink').style.opacity=1;setTimeout(()=>{stalker.visible=false;$('blink').style.opacity=0},110);gone=0;scareT=30+R()*35}return}
- v.copy(stalker.position).sub(p).setY(0).normalize();
- if(v.dot(fwd)>.75){gone=.14;glitch(.35,true);if(AC){sfx(38,1.6,null,.9);sfx(1900,.5,null,.25)}}else if((armed-=dt)<0){stalker.visible=false;scareT=10}}
+ v.copy(stalker.position).sub(p).setY(0).normalize();const facing=v.dot(fwd);
+ if(facing>.75){if(!stare){glitch(.3,true);if(AC){sfx(38,1.6,null,.9);sfx(1900,.5,null,.25)}}stare+=dt;shake(3+stare*22);if(stare>=.65)die()}
+ else if(stare){if(facing<.55){stalker.visible=false;stare=0;scareT=30+R()*35}}
+ else if((armed-=dt)<0){stalker.visible=false;scareT=10}}
 /* Korridor wiederholt sich: die Welt wird links und rechts noch einmal gezeichnet */
 function world(){ren.setRenderTarget(rt);ren.autoClear=false;ren.clear();for(const o of [0,-30,30]){cam.position.x+=o;ren.render(scene,cam);cam.position.x-=o}portal();ren.autoClear=true}
 
@@ -425,7 +460,7 @@ function portal(){const p=cam.position;if(!open||solved||p.z<10||p.z>13.95)retur
  const next=save.loop+1,keep=[cells.S.visible,cells.X.visible,same.visible,ghost.visible,stalker.visible,chair.position.clone(),ghost.position.clone(),doors.map(d=>d.position.x),lamps.map(l=>l.intensity),odd.map(o=>o[1].visible)];
  const gap=blanks.map(g=>g.visible);setMissing(gapFor(next));cells.S.visible=!save.circuit;cells.X.visible=next<3;same.visible=stalker.visible=false;ghost.visible=true;ghost.position.set(next%2?3:27,0,12);
  chair.position.set(...(next%2?[15,0,4.1]:[17,0,16.6]));doors.forEach((d,i)=>d.position.x=24.5+i);lamps.forEach(l=>l.intensity=save.circuit?.85:.55);odd.forEach(([n,g])=>g.visible=next>=n);
- const gv=ROOMS.map(d=>d.gate.visible);ROOMS.forEach(d=>d.gate.visible=false);ren.clippingPlanes=planes;p.z-=4;for(const o of [0,-30,30]){p.x+=o;ren.render(scene,cam);p.x-=o}p.z+=4;ren.clippingPlanes=[];blanks.forEach((g,i)=>g.visible=gap[i]);ROOMS.forEach((d,i)=>d.gate.visible=gv[i]);
+ const gv=ROOMS.map(d=>d.gate.visible);ROOMS.forEach(d=>d.gate.visible=false);const pv=presses.map(g=>g.visible);presses.forEach(g=>g.visible=false);ren.clippingPlanes=planes;p.z-=4;for(const o of [0,-30,30]){p.x+=o;ren.render(scene,cam);p.x-=o}p.z+=4;ren.clippingPlanes=[];presses.forEach((g,i)=>g.visible=pv[i]);blanks.forEach((g,i)=>g.visible=gap[i]);ROOMS.forEach((d,i)=>d.gate.visible=gv[i]);
  [cells.S.visible,cells.X.visible,same.visible,ghost.visible,stalker.visible]=keep;chair.position.copy(keep[5]);ghost.position.copy(keep[6]);
  doors.forEach((d,i)=>d.position.x=keep[7][i]);lamps.forEach((l,i)=>l.intensity=keep[8][i]);odd.forEach((o,i)=>o[1].visible=keep[9][i])}
 /* Tür hinter dir */
@@ -453,7 +488,7 @@ function drawClocks(){const el=180-time,now=performance.now()/1000,base=23*3600+
   [[s/43200,44,8,'#111'],[s/3600,66,5,'#111'],[s/60,72,2,'#800']].forEach(([f,l,w,col])=>{const a=(f%1)*6.283;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(96,96);g.lineTo(96+Math.sin(a)*l,96-Math.cos(a)*l);g.stroke()});
   t.needsUpdate=true})}
 const cal=text([''],.55,.65,'#111','#bbb');cal.position.set(21,1.7,10.035);
-const cups=[...Array(8)].map((_,i)=>cyl(.045,.11,paper,14.35+(i%4)*.13,.945,3.12+(i>3?.14:0)));
+const cups=[...Array(8)].map((_,i)=>cyl(.045,.11,paper,15.35+(i%4)*.12,.945,3.18+(i>3?.13:0)));
 function details(L){level=L;setPhoto(L);const i=Math.min(L,5)-1;
  const d=dateFor(L);cal.set([MONTHS[d.getMonth()],String(d.getDate()),String(d.getFullYear())]);
  named.AUSGANG.set([L<3?'AUSGANG':L<5?'EINGANG':'KEIN AUSGANG']);
@@ -491,6 +526,18 @@ const dateFor=L=>{const d=new Date(1987,0,1);d.setDate(1+(L*7919)%14000);return 
 const sight=new THREE.Raycaster(),aim=new THREE.Vector3();
 function vanish(){figures.forEach(g=>{const f=g.parent&&g;if(!f.visible||f.userData.seen)return;aim.set(f.position.x,1.6,f.position.z).sub(cam.position);const d=aim.length();if(d>12||aim.x*fwd.x+aim.z*fwd.z<d*.8)return;
  sight.set(cam.position,aim.normalize());sight.far=d;if(sight.intersectObjects([...walls,...blanks],true).some(h=>h.object.visible))return;f.userData.seen=true;setTimeout(()=>f.visible=false,400)})}
+
+/* Verstreute Notizen: nur Andeutungen */
+const hints=[[1,[17.3,.897,17.35],[-Math.PI/2,0],['Schleusentest, 3 Minuten','Anwesend: 4','Abgemeldet: 1','Status: nominal']],
+ [2,[6.8,.806,7.3],[-Math.PI/2,0],['Tom,','nur weil die Anzeige','NOMINAL sagt,','ist nichts in Ordnung.','M.']],
+ [3,[3.9,1.5,19.975],[0,Math.PI],['Die Schleuse hält','nur von außen.','Wer hat','die Karte?']],
+ [4,[25.4,.02,3.6],[-Math.PI/2,0],['Ich warte auf dem Stuhl.','Du hast gesagt,','du holst Hilfe.','','M.']]].map(([min,pos,rot,lines])=>{
+ const c=document.createElement('canvas');c.width=384;c.height=480;const g=c.getContext('2d');
+ const draw=()=>{paperBase(g,384,480);lines.forEach((t,i)=>write(g,t,26,80+i*72,46));smear(g,c,40,300,220,80,30,10)};draw();
+ const tx=new THREE.CanvasTexture(c);tx.minFilter=THREE.LinearFilter;
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(.26,.33),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));o.rotation.order='YXZ';o.rotation.set(rot[0],rot[1],0);o.position.set(...pos);scene.add(o);
+ document.fonts&&document.fonts.load("46px 'Reenie Beanie'").then(()=>{draw();tx.needsUpdate=true},()=>{});
+ act(o,'Notiz lesen',()=>{$('sheet').src=c.toDataURL();$('sheet').classList.remove('hide');clearTimeout(sheetT);sheetT=setTimeout(()=>$('sheet').classList.add('hide'),5500)});return{o,min}});
 
 /* Zweite Stufe: Hebel, Schlüsselkarte, Überwachungskameras */
 if(!save.order||save.order.length!=5){const a=[...'ABCDE'];for(let i=4;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}save.order=a.join('');save.circuit=false;store()}
@@ -534,7 +581,7 @@ function scream(){if(!AC)return;const t=AC.currentTime,out=AC.createGain(),shape
   wob.frequency.value=23+m*7;depth.gain.value=60*m;wob.connect(depth).connect(o.frequency);g.gain.value=.3;o.connect(g).connect(shape);o.start(t);wob.start(t);o.stop(t+1.3);wob.stop(t+1.3)});
  sfx(1700,1.1,null,.45)}
 function camScare(dt){if(!lunge){if(view!=1||camDone||save.loop<2){camT=0;return}if((camT+=dt)<3)return;lunge=.001;pan=0;scream();glitch(1.15,true);return}
- lunge+=dt;shake(22);if(lunge<1.15)return;lunge=0;camDone=true;showCam(-1);say('')}
+ lunge+=dt;shake(22);if(lunge<1.15)return;lunge=0;camDone=true;showCam(-1);say('');save.cam=(save.cam||0)+1;store();if(save.cam>1)hunt=1.8}
 /* Weg vom Standplatz bis direkt vor die Linse */
 function placeLunger(){const [,pos,to]=spots[1],dir=new THREE.Vector3(to[0]-pos[0],to[1]-pos[1],to[2]-pos[2]).normalize(),end=new THREE.Vector3(...pos).addScaledVector(dir,.62),k=Math.min(1,lunge/.6),e=k*k*k;
  lunger.position.set(4.6+(end.x-4.6)*e,(end.y-1.93)*e,3.4+(end.z-3.4)*e);lunger.rotation.y=Math.atan2(pos[0]-lunger.position.x,pos[2]-lunger.position.z);
@@ -578,6 +625,9 @@ document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspe
 let subT;function say(t,ms=4000){$('sub').textContent=t;clearTimeout(subT);subT=setTimeout(()=>$('sub').textContent='',ms)}
 let time,running=false,yaw=0,pitch=0,next,knock,step=0,moved,seenGhost;
 function reset(keep){
+ hints.forEach(h=>h.o.visible=save.loop>=h.min);
+ pressOff();
+ roundLocker=save.locker;dying=stare=hunt=0;
  camT=lunge=0;camDone=false;
   details(save.loop);
  arriving=shut=false;back.forEach(d=>d.visible=false);
@@ -587,8 +637,8 @@ function reset(keep){
  time=180;has=false;power=false;ringing=false;calls=0;cells.S.visible=true;cells.X.visible=save.loop<3;
  if(!keep){cam.position.set(15,1.65,12);yaw=pitch=0}next=25;knock=8;moved=false;pulled='';second=card=false;levers.forEach(a=>a.position.y=1.42);keycard.visible=true;showCam(-1);
  const L=save.loop,c=save.code;
- fuse.visible=!save.locker;const spots=[[5,1,3],[8.3,1.2,3.6],[3,.12,7.4]];fuse.position.set(...spots[(L-1)%3]);
- noteLines=[c[0],c[1]];drawNote();$('sheet').classList.add('hide');
+ fuse.visible=!save.locker;const spots=[[5,1.06,3],[8.3,1.2,3.6],[3,.12,7.4]];fuse.position.set(...spots[(L-1)%3]);
+ noteLines=L<3?[c[0],c[1]]:['█','█'];drawNote();$('sheet').classList.add('hide');
  wallText.set([WALL[(L-1)%4]]);
  chair.position.set(...(L%2?[15,0,4.1]:[17,0,16.6]));
  redacted.visible=L>=3;
@@ -606,14 +656,14 @@ function closePad(){$('pad').classList.add('hide');running=true}
  if(k!='OK'){if(entry.length<4)entry+=k;$('disp').textContent=entry.padEnd(4,'_');return}
  closePad();if(entry!==save.code){time-=20;sfx(50,1);return say('Abgelehnt. Zwanzig Sekunden weniger.')}
  if(!second)return say('Code korrekt. Zweiter Stromkreis fehlt. Die Kameras wissen mehr.',6000);
- if(!card)return say('Code korrekt. Karte fehlt. Sie liegt erst im vierten Durchlauf in Raum 0.',6000);
+ if(!card)return say('Code korrekt. Karte fehlt. Jemand in Raum 0 hat sie noch nicht hergegeben.',6000);
  solved=open=true;stalker.visible=false;hole.material.color.set(0xffffff);daylight.intensity=2.4;sfx(45,2.5,[25,14],.9);say('Der Ausgang ist offen. Geh durch die Tür.',9000)}});
 function finish(){solved=false;open=false;cam.position.z=12;ended=true;hangup();document.exitPointerLock&&document.exitPointerLock();
  running=false;const n=save.loop;try{localStorage.removeItem('nominal')}catch(e){}
  $('menu').innerHTML=`<h1>OVERRIDE</h1><p>Die Türen öffnen sich nach ${n} Durchläufen. Draußen ist ein Korridor. Auf dem Boden steht ein Stuhl.</p><button onclick="location.reload()">Von vorn</button>`;$('menu').classList.remove('hide')}
 
 const keys={},ray=new THREE.Raycaster();ray.far=2.8;let target=null;
-function use(){if(!running)return;if(view>=0)return showCam((view+1)%4);if(target)target.fn()}
+function use(){if(!running||dying)return;if(view>=0)return showCam((view+1)%4);if(target)target.fn()}
 onkeydown=e=>{keys[e.code]=1;if(e.code=='KeyQ'&&view>=0)showCam(-1);if(e.code=='KeyE')use()};onkeyup=e=>keys[e.code]=0;
 const look=(x,y)=>{if(view>=0){pan=Math.max(-.8,Math.min(.8,pan-x*.003));return}x*=opts.sens;y*=opts.sens;yaw-=x*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-y*.0025))};
 const cv=ren.domElement;let drag=false,walk=null,turn=null;
@@ -649,10 +699,10 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
  cam.rotation.set(pitch,yaw,0);
  if(frame%12==0)leds.forEach(l=>l.visible=R()<(power?.85:.12));
  if(running){
-  if(!open){time-=dt*(rush?28:1+Math.min(anger,4)*.12);if(time<=0)openDoor()}
+  if(!open&&!dying){time-=dt*(rush?28:1+Math.min(anger,4)*.12);if(time<=0)openDoor()}
   doors.forEach((d,i)=>{const to=(i?25.5:24.5)+(open?(i?1.02:-1.02):0);d.position.x+=(to-d.position.x)*Math.min(1,dt*1.6)});
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
-  if(walk){f=Math.max(-1,Math.min(1,-walk.dy/50));s=Math.max(-1,Math.min(1,walk.dx/50))}
+  if(dying)f=s=0;else if(walk){f=Math.max(-1,Math.min(1,-walk.dy/50));s=Math.max(-1,Math.min(1,walk.dx/50))}
   if(view>=0){pan=Math.max(-.8,Math.min(.8,pan-s*dt));f=s=0}
   const sp=2.8*dt,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp,p=cam.position,r=.3;
   const free=(x,z)=>![[r,r],[r,-r],[-r,r],[-r,-r]].some(([a,b])=>solid(x+a,z+b));
@@ -665,9 +715,10 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05
   behind(dt);gates(dt);
   if(f||s){step+=dt;if(step>.5){step=0;footstep()}}
   cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
-  if(view<0&&!solved)scare(dt);
+  pressStep(dt);
+  if(dying)dieStep(dt);else{if(view<0&&!solved)scare(dt);if(hunt&&(hunt-=dt)<=0){hunt=0;appear()}}
   if(view<0&&frame%6==0)vanish();
-  camScare(dt);
+  if(!dying)camScare(dt);
   if(frame%4==0)twitch();
   if(frame%5==0)drawClocks();
   if((tick-=dt)<0){tick=time<20&&!open?.12:1;const c=clocks.find(c=>Math.hypot(c.pos[0]-p.x,c.pos[1]-p.z)<6);if(c&&!open)sfx(level>1&&R()<.3?1500:2300,.03,c.pos,.14)}
